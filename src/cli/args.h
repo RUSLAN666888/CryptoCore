@@ -54,7 +54,7 @@ struct Args {
     Algorithm algorithm = Algorithm::AES;
     Mode mode = Mode::ECB;
     Operation operation = Operation::Encrypt;  // overwritten by parser
-    aes128::Key key{};
+    std::optional<aes128::Key> key;
     std::optional<aes128::Block> iv;
     std::string input;
     std::optional<std::string> output;

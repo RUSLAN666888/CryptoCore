@@ -186,9 +186,6 @@ Args parse(int argc, char* argv[]) {
     if (!mode_set) {
         throw ParseError("missing required argument: --mode");
     }
-    if (!key_set) {
-        throw ParseError("missing required argument: --key");
-    }
     if (!input_set) {
         throw ParseError("missing required argument: --input");
     }
@@ -199,6 +196,11 @@ Args parse(int argc, char* argv[]) {
     }
     if (!encrypt_set && !decrypt_set) {
         throw ParseError("one of --encrypt or --decrypt is required");
+    }
+
+    // ---- Key: required only for decryption ----
+    if (decrypt_set && !key_set) {
+        throw ParseError("missing required argument: --key");
     }
 
     // ---- IV rules ----
