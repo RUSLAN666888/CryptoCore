@@ -21,6 +21,8 @@ add_executable(cryptocore_tests
     test_cfb.cpp
     test_ofb.cpp
     test_ctr.cpp
+    test_sha256.cpp
+    test_sha3_256.cpp
 )
 
 target_link_libraries(cryptocore_tests PRIVATE
