@@ -9,18 +9,19 @@
 namespace cryptocore::modes::padding {
 
 /**
- * @brief Raised when PKCS#7 padding is invalid.
+ * @brief Возбрасывается, когда дополнение PKCS#7 некорректно.
  *
- * This exception indicates that the padding of a decrypted message could
- * not be validated. The most common causes are:
- *  - a wrong key was used for decryption,
- *  - the ciphertext was corrupted in transit,
- *  - the ciphertext was tampered with.
+ * Это исключение означает, что дополнение расшифрованного сообщения не
+ * удалось проверить. Наиболее частые причины:
+ *  - для расшифрования был использован неверный ключ,
+ *  - шифротекст был повреждён при передаче,
+ *  - шифротекст был подменён.
  *
- * @warning The caller must treat this as a hard failure and must not use
- *       any partially decrypted output. In particular, this exception
- *       intentionally does not carry the offending data, to avoid
- *       encouraging callers to ignore the failure.
+ * @warning Вызывающая сторона должна рассматривать это как серьёзный
+ *       сбой и не должна использовать частично расшифрованный вывод.
+ *       В частности, это исключение намеренно не несёт в себе
+ *       проблемные данные, чтобы не поощрять вызывающую сторону
+ *       игнорировать сбой.
  */
 class PaddingError : public std::runtime_error {
 public:
@@ -28,40 +29,42 @@ public:
 };
 
 /**
- * @brief Apply PKCS#7 padding to data.
+ * @brief Применяет дополнение PKCS#7 к данным.
  *
- * Appends N bytes, each equal to N, where N is chosen so that the
- * resulting length is a multiple of the AES block size (16 bytes).
- * N is always in the range [1, 16]: if the input is already a multiple
- * of the block size, a full block of padding is added.
+ * Добавляет N байт, каждый из которых равен N, где N выбирается так,
+ * чтобы итоговая длина была кратна размеру блока AES (16 байт).
+ * N всегда находится в диапазоне [1, 16]: если вход уже кратен
+ * размеру блока, добавляется полный блок дополнения.
  *
- * @param data Input data of arbitrary length.
- * @return Padded data whose size is a multiple of 16 bytes.
+ * @param data Входные данные произвольной длины.
+ * @return Данные с дополнением, размер которых кратен 16 байтам.
  *
- * @note This function does not throw. Every input has a well-defined
- *       padded form.
+ * @note Эта функция не выбрасывает исключений. Для любого входа
+ *       существует вполне определённая дополненная форма.
  */
 std::vector<std::uint8_t> pad(const std::vector<std::uint8_t>& data);
 
 /**
- * @brief Remove PKCS#7 padding from data.
+ * @brief Удаляет дополнение PKCS#7 из данных.
  *
- * Reads the last byte as the padding length N, verifies that N is in
- * the range [1, 16] and that the last N bytes all equal N, then returns
- * the data without those N bytes.
+ * Читает последний байт как длину дополнения N, проверяет, что N
+ * находится в диапазоне [1, 16] и что последние N байт все равны N,
+ * затем возвращает данные без этих N байт.
  *
- * @param data Padded data. Its size must be a non-zero multiple of 16.
- * @return Data with padding removed.
+ * @param data Данные с дополнением. Их размер должен быть ненулевым
+ *        кратным 16.
+ * @return Данные с удалённым дополнением.
  *
- * @throws std::runtime_error If data is empty, its size is not a multiple
- *         of 16, or the padding bytes are invalid.
+ * @throws std::runtime_error Если данные пусты, их размер не кратен 16
+ *         или байты дополнения некорректны.
  *
- * @note Invalid padding usually indicates a wrong key, a corrupted
- *       ciphertext, or tampering. The caller should treat it as a hard
- *       failure and must not use any partially decrypted output.
+ * @note Некорректное дополнение обычно указывает на неверный ключ,
+ *       повреждённый шифротекст или подмену. Вызывающая сторона должна
+ *       рассматривать это как серьёзный сбой и не должна использовать
+ *       частично расшифрованный вывод.
  */
 std::vector<std::uint8_t> unpad(const std::vector<std::uint8_t>& data);
 
 }
 
-#endif // CRYPTOCORE_MODES_PADDING_HPP
+#endif // CRYPTOCORE_MODES_PADDING_H

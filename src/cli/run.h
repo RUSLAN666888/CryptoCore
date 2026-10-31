@@ -1,28 +1,28 @@
-#ifndef CRYPTOCORE_CLI_RUN_HPP
-#define CRYPTOCORE_CLI_RUN_HPP
+#ifndef CRYPTOCORE_CLI_RUN_H
+#define CRYPTOCORE_CLI_RUN_H
 
 #include "args.h"
 
 namespace cryptocore::cli {
 
 /**
- * @brief Execute the requested operation.
+ * @brief Выполняет запрошенную операцию.
  *
- * Reads the input file, encrypts or decrypts it using the selected
- * mode, and writes the result to the output file.
+ * Читает входной файл, шифрует или расшифровывает его с использованием
+ * выбранного режима и записывает результат в выходной файл.
  *
- * For modes that use an IV:
- *  - On encrypt, a random IV is generated and written to the start
- *    of the output file.
- *  - On decrypt, the IV is taken from --iv if given; otherwise it is
- *    read from the first 16 bytes of the input file.
+ * Для режимов, использующих IV:
+ *  - При шифровании генерируется случайный IV и записывается в начало
+ *    выходного файла.
+ *  - При расшифровании IV берётся из --iv, если он задан; иначе он
+ *    читается из первых 16 байт входного файла.
  *
- * @return Process exit code (0 on success).
+ * @return Код завершения процесса (0 при успехе).
  *
- * @throws std::exception On any failure (parsing already happened).
+ * @throws std::exception При любой ошибке (разбор аргументов уже выполнен).
  */
 int run(const Args& args);
 
 }
 
-#endif // CRYPTOCORE_CLI_RUN_HPP
+#endif // CRYPTOCORE_CLI_RUN_H

@@ -10,29 +10,29 @@
 namespace cryptocore::hash::sha256 {
 
 /**
- * @brief Size of the SHA-256 digest in bytes.
+ * @brief Размер дайджеста SHA-256 в байтах.
  */
 inline constexpr std::size_t DIGEST_SIZE = 32;
 
 /**
- * @brief Size of an internal message block in bytes.
+ * @brief Размер внутреннего блока сообщения в байтах.
  */
 inline constexpr std::size_t BLOCK_SIZE = 64;
 
 /**
- * @brief A 256-bit SHA-256 digest.
+ * @brief 256-битный дайджест SHA-256.
  */
 using Digest = std::array<std::uint8_t, DIGEST_SIZE>;
 
 /**
- * @brief Incremental SHA-256 hasher.
+ * @brief Инкрементальный хешер SHA-256.
  *
- * Implements FIPS 180-4 from scratch. Feed data with update(), then
- * call digest() to obtain the final hash. update() may be called many
- * times; digest() finalizes the object and must not be followed by
- * another update().
+ * Реализует FIPS 180-4 с нуля. Подавайте данные через update(), затем
+ * вызывайте digest() для получения итогового хеша. update() можно
+ * вызывать многократно; digest() финализирует объект, и после него
+ * нельзя снова вызывать update().
  *
- * Example:
+ * Пример:
  * @code
  * SHA256 h;
  * h.update("abc", 3);
@@ -44,24 +44,25 @@ public:
     SHA256();
 
     /**
-     * @brief Feed data into the hash.
+     * @brief Подаёт данные в хеш.
      *
-     * @param data Pointer to the input bytes.
-     * @param size Number of bytes to process.
+     * @param data Указатель на входные байты.
+     * @param size Количество обрабатываемых байт.
      */
     void update(const std::uint8_t* data, std::size_t size);
 
     /**
-     * @brief Convenience overload for strings.
+     * @brief Удобная перегрузка для строк.
      */
     void update(const std::string& data);
 
     /**
-     * @brief Finalize and return the 32-byte digest.
+     * @brief Финализирует и возвращает 32-байтовый дайджест.
      *
-     * Applies FIPS 180-4 padding to the internal buffer, processes the
-     * remaining block(s), and returns the hash value. After this call
-     * the object should not be used for further updates.
+     * Применяет дополнение по FIPS 180-4 к внутреннему буферу,
+     * обрабатывает оставшийся блок(и) и возвращает значение хеша.
+     * После этого вызова объект не следует использовать для дальнейших
+     * обновлений.
      */
     Digest digest();
 
@@ -77,12 +78,12 @@ private:
 };
 
 /**
- * @brief One-shot hash of a contiguous buffer.
+ * @brief Одноразовый хеш непрерывного буфера.
  */
 Digest hash(const std::uint8_t* data, std::size_t size);
 
 /**
- * @brief Return the digest as a lowercase hex string.
+ * @brief Возвращает дайджест в виде hex-строки в нижнем регистре.
  */
 std::string to_hex(const Digest& digest);
 

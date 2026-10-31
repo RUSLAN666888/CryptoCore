@@ -8,25 +8,25 @@
 namespace cryptocore::modes::ecb {
 
 /**
- * @brief Encrypt a stream using AES-128 in ECB mode with PKCS#7 padding.
+ * @brief Шифрует поток с помощью AES-128 в режиме ECB с дополнением PKCS#7.
  *
- * @warning ECB is not semantically secure. Equal plaintext blocks
- *          produce equal ciphertext blocks.
+ * @warning ECB не является семантически стойким. Одинаковые блоки
+ *          открытого текста дают одинаковые блоки шифротекста.
  *
- * @throws std::runtime_error If the underlying AES primitive fails.
- * @throws utils::FileError  If reading or writing fails.
+ * @throws std::runtime_error Если базовая примитива AES даёт сбой.
+ * @throws utils::FileError  Если чтение или запись дают сбой.
  */
 void encrypt_stream(utils::FileReader& in, utils::FileWriter& out, const aes128::Key& key);
 
 /**
- * @brief Decrypt a stream using AES-128 in ECB mode with PKCS#7 padding.
+ * @brief Расшифровывает поток с помощью AES-128 в режиме ECB с дополнением PKCS#7.
  *
- * @throws padding::PaddingError If the decrypted padding is invalid.
- * @throws std::runtime_error    If the ciphertext size is invalid.
- * @throws utils::FileError      If reading or writing fails.
+ * @throws padding::PaddingError Если расшифрованное дополнение некорректно.
+ * @throws std::runtime_error    Если размер шифротекста некорректен.
+ * @throws utils::FileError      Если чтение или запись дают сбой.
  */
 void decrypt_stream(utils::FileReader& in, utils::FileWriter& out, const aes128::Key& key);
 
 }
 
-#endif // CRYPTOCORE_MODES_ECB_HPP
+#endif // CRYPTOCORE_MODES_ECB_H

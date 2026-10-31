@@ -8,9 +8,9 @@ namespace cryptocore::utils {
 namespace {
 
 /**
- * @brief Convert a single hex character to its numeric value.
+ * @brief Преобразует один hex-символ в его числовое значение.
  *
- * @throws HexError If the character is not a valid hex digit.
+ * @throws HexError Если символ не является корректной hex-цифрой.
  */
 std::uint8_t hex_value(char c) {
     if (c >= '0' && c <= '9') {
@@ -26,7 +26,7 @@ std::uint8_t hex_value(char c) {
 }
 
 /**
- * @brief Convert a nibble (0..15) to its lowercase hex character.
+ * @brief Преобразует полубайт (0..15) в его hex-символ в нижнем регистре.
  */
 char hex_digit(std::uint8_t value) {
     static constexpr std::array<char, 16> digits = {

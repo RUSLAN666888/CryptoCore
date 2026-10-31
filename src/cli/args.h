@@ -11,7 +11,7 @@
 namespace cryptocore::cli {
 
 /**
- * @brief Raised when command-line arguments are invalid.
+ * @brief Возбрасывается, когда аргументы командной строки некорректны.
  */
 class ParseError : public std::runtime_error {
 public:
@@ -19,14 +19,14 @@ public:
 };
 
 /**
- * @brief Cipher algorithm selected by the user.
+ * @brief Алгоритм шифрования, выбранный пользователем.
  */
 enum class Algorithm {
     AES,
 };
 
 /**
- * @brief Block cipher mode selected by the user.
+ * @brief Режим блочного шифрования, выбранный пользователем.
  */
 enum class Mode {
     ECB,
@@ -37,7 +37,7 @@ enum class Mode {
 };
 
 /**
- * @brief Operation to perform.
+ * @brief Выполняемая операция.
  */
 enum class Operation {
     Encrypt,
@@ -45,15 +45,15 @@ enum class Operation {
 };
 
 /**
- * @brief Parsed command-line arguments for encryption/decryption.
+ * @brief Разобранные аргументы командной строки для шифрования/расшифрования.
  *
- * All fields are validated by the parser. Missing optional fields are
- * represented by std::nullopt.
+ * Все поля проверяются парсером. Отсутствующие необязательные поля
+ * представлены значением std::nullopt.
  */
 struct Args {
     Algorithm algorithm = Algorithm::AES;
     Mode mode = Mode::ECB;
-    Operation operation = Operation::Encrypt;  // overwritten by parser
+    Operation operation = Operation::Encrypt;  // перезаписывается парсером
     std::optional<aes128::Key> key;
     std::optional<aes128::Block> iv;
     std::string input;

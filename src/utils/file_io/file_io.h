@@ -10,7 +10,7 @@
 namespace cryptocore::utils {
 
 /**
- * @brief Raised when a file cannot be opened, read, or written.
+ * @brief Возбрасывается, когда файл не удаётся открыть, прочитать или записать.
  */
 class FileError : public std::runtime_error {
 public:
@@ -18,60 +18,61 @@ public:
 };
 
 /**
- * @brief Streaming reader for binary files.
+ * @brief Потоковый читатель бинарных файлов.
  *
- * Wraps std::ifstream. Reading is buffered by the underlying stream,
- * so small reads (e.g. 16 bytes) are cheap.
+ * Оборачивает std::ifstream. Чтение буферизуется базовым потоком,
+ * поэтому небольшие чтения (например, по 16 байт) обходятся дёшево.
  */
 class FileReader {
 public:
     /**
-     * @brief Open a file for reading in binary mode.
-     * @throws FileError If the file cannot be opened.
+     * @brief Открывает файл для чтения в бинарном режиме.
+     * @throws FileError Если файл не удаётся открыть.
      */
     explicit FileReader(const std::string& path);
 
     /**
-     * @brief Read up to `max_bytes` bytes into `buffer`.
+     * @brief Читает до `max_bytes` байт в `buffer`.
      *
-     * @param buffer Destination buffer. Must be at least `max_bytes` long.
-     * @param max_bytes Maximum number of bytes to read.
-     * @return Number of bytes actually read. 0 means end of file.
+     * @param buffer Целевой буфер. Должен быть длиной не менее `max_bytes`.
+     * @param max_bytes Максимальное количество байт для чтения.
+     * @return Количество фактически прочитанных байт. 0 означает конец файла.
      *
-     * @throws FileError On read error.
+     * @throws FileError При ошибке чтения.
      */
     std::size_t read(std::uint8_t* buffer, std::size_t max_bytes);
 
     /**
-     * @brief Move the read position to an absolute offset from the start.
+     * @brief Перемещает позицию чтения на абсолютное смещение от начала.
      *
-     * Clears any end-of-file or fail state left by previous reads.
+     * Сбрасывает состояние end-of-file или fail, оставленное предыдущими
+     * чтениями.
      *
-     * @param offset Byte offset from the beginning of the file.
-     * @throws FileError If the seek fails.
+     * @param offset Смещение в байтах от начала файла.
+     * @throws FileError Если позиционирование даёт сбой.
      */
     void seek(std::size_t offset);
 
     /**
-     * @brief Return the current read position in bytes from the start.
+     * @brief Возвращает текущую позицию чтения в байтах от начала.
      *
-     * @throws FileError If the position cannot be determined.
+     * @throws FileError Если позицию не удаётся определить.
      */
     std::size_t tell();
 
     /**
-     * @brief Return the number of bytes remaining from the current position.
+     * @brief Возвращает количество байт, оставшихся от текущей позиции.
      *
-     * After read() advances the position, size() reflects only the
-     * unread tail. At the start of a freshly opened file, this equals
-     * the total file size.
+     * После того как read() продвигает позицию, size() отражает только
+     * непрочитанный хвост. В начале только что открытого файла это
+     * равно полному размеру файла.
      *
-     * @throws FileError If the size cannot be determined.
+     * @throws FileError Если размер не удаётся определить.
      */
     std::size_t size();
 
     /**
-     * @brief Return true if the last read reached end of file.
+     * @brief Возвращает true, если последнее чтение достигло конца файла.
      */
     bool eof();
 
@@ -80,23 +81,23 @@ private:
 };
 
 /**
- * @brief Streaming writer for binary files.
+ * @brief Потоковый писатель бинарных файлов.
  *
- * Wraps std::ofstream. Writing is buffered by the underlying stream.
- * The file is created or truncated on construction.
+ * Оборачивает std::ofstream. Запись буферизуется базовым потоком.
+ * Файл создаётся или усекается при конструировании.
  */
 class FileWriter {
 public:
     /**
-     * @brief Open a file for writing in binary mode, truncating it.
-     * @throws FileError If the file cannot be opened.
+     * @brief Открывает файл для записи в бинарном режиме, усекая его.
+     * @throws FileError Если файл не удаётся открыть.
      */
     explicit FileWriter(const std::string& path);
 
     /**
-     * @brief Write exactly `size` bytes from `data`.
+     * @brief Записывает ровно `size` байт из `data`.
      *
-     * @throws FileError On write error.
+     * @throws FileError При ошибке записи.
      */
     void write(const std::uint8_t* data, std::size_t size);
 
@@ -105,18 +106,19 @@ private:
 };
 
 /**
- * @brief Read the entire contents of a file into a byte vector.
+ * @brief Читает всё содержимое файла в вектор байт.
  *
- * @throws FileError If the file cannot be opened or read.
+ * @throws FileError Если файл не удаётся открыть или прочитать.
  *
- * @note Loads the whole file into memory. For large files use FileReader.
+ * @note Загружает весь файл в память. Для больших файлов используйте
+ *       FileReader.
  */
 std::vector<std::uint8_t> read_file(const std::string& path);
 
 /**
- * @brief Write raw bytes to a file, overwriting it if it exists.
+ * @brief Записывает сырые байты в файл, перезаписывая его, если он существует.
  *
- * @throws FileError If the file cannot be opened or written.
+ * @throws FileError Если файл не удаётся открыть или записать.
  */
 void write_file(const std::string& path, const std::vector<std::uint8_t>& data);
 

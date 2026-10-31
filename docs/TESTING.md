@@ -1,15 +1,15 @@
-# NIST Statistical Test Suite — Results
+# NIST Statistical Test Suite — Результаты
 
-Generator: `cryptocore::csprng::generate_random_bytes` (OpenSSL `RAND_bytes`)
+Генератор: `cryptocore::csprng::generate_random_bytes` (OpenSSL `RAND_bytes`)
 
-Test data: `nist_test_data.bin`, 10 MB
-Bitstreams: 10 × 1,000,000 bits
-NIST STS version: 2.1.2
+Тестовые данные: `nist_test_data.bin`, 10 МБ
+Потоки: 10 × 1 000 000 бит
+Версия NIST STS: 2.1.2
 
-## Results
+## Результаты
 
-| Test | P-value | Proportion |
-|------|---------|------------|
+| Тест | P-value | Доля прошедших |
+|------|---------|----------------|
 | Frequency | 0.534146 | 10/10 |
 | BlockFrequency | 0.911413 | 10/10 |
 | CumulativeSums (forward) | 0.911413 | 10/10 |
@@ -18,7 +18,7 @@ NIST STS version: 2.1.2
 | LongestRun | 0.350485 | 10/10 |
 | Rank | 0.213309 | 10/10 |
 | FFT | 0.350485 | 10/10 |
-| NonOverlappingTemplate | various | 9–10/10 |
+| NonOverlappingTemplate | различные | 9–10/10 |
 | OverlappingTemplate | 0.534146 | 10/10 |
 | Universal | 0.534146 | 10/10 |
 | ApproximateEntropy | 0.534146 | 10/10 |
@@ -27,52 +27,34 @@ NIST STS version: 2.1.2
 | Serial | 0.991468 | 10/10 |
 | LinearComplexity | 0.122325 | 10/10 |
 
-All 15 tests pass. Every proportion meets or exceeds the minimum
-required for the given sample size (8/10 for most tests, 4/5 for
-random excursions).
+Все 15 тестов пройдены. Доля прошедших для каждого теста соответствует
+или превышает минимальный порог для данного размера выборки
+(8/10 для большинства тестов, 4/5 для random excursions).
 
-## Notes
+## Примечания
 
-**NonOverlappingTemplate** consists of 148 subtests. Most produce
-P-value in the range [0.035, 0.991] with proportion 10/10. A few
-report 9/10, which is statistically acceptable.
+**NonOverlappingTemplate** состоит из 148 подтестов. Большинство дают
+P-value в диапазоне [0.035, 0.991] при доле 10/10. Несколько
+показывают 9/10, что статистически допустимо.
 
-**RandomExcursions** and **RandomExcursionsVariant** apply only to
-bitstreams in which the random walk returns to the origin at least
-500 times. Of the 10 bitstreams, 5 met this condition. NIST STS does
-not report a P-value for these tests with such a small sample size;
-the proportion (5/5) confirms that all eligible streams passed.
+**RandomExcursions** и **RandomExcursionsVariant** применяются только
+к тем потокам, в которых случайное блуждание возвращается в ноль
+как минимум 500 раз. Из 10 потоков этому условию удовлетворили 5.
+NIST STS не вычисляет P-value для этих тестов при такой малой
+выборке; доля (5/5) подтверждает, что все подходящие потоки прошли.
 
-**Minimum pass rates** (from the NIST STS report):
+**Минимальные пороги прохождения** (из отчёта NIST STS):
 
-- 8/10 for all tests except random excursions.
-- 4/5 for random excursions and random excursions variant.
+- 8/10 для всех тестов, кроме random excursions.
+- 4/5 для random excursions и random excursions variant.
 
-## Reproduction
+## Воспроизведение
 
 ```bash
-# 1. Generate 10 MB of random data using our CSPRNG.
+# 1. Сгенерировать 10 МБ случайных данных нашим CSPRNG.
 g++ -std=c++20 -I ./src/crypto/csprng ./tests/nist/gen_test_data.cpp ./build/Desktop-Debug/libcryptocore_lib.a -lcrypto -o gen_test_data
 ./gen_test_data
 
-# 2. Run the full NIST STS suite.
+# 2. Запустить полный набор NIST STS.
 cd sts-2.1.2/sts-2.1.2/
 ./assess 1000000
-```
-
-Answers to the interactive prompts:
-
-| Prompt | Answer |
-|--------|--------|
-| Generator Selection | `0` (Input File) |
-| User Prescribed Input File | absolute path to `nist_test_data.bin` |
-| Statistical Tests | `1` (Apply all) |
-| Parameters Adjustments | `0` (Default) |
-| How many bitstreams? | `10` |
-| Input File Format | `1` (Binary) |
-
-Report location:
-
-```
-experiments/AlgorithmTesting/finalAnalysisReport.txt
-```

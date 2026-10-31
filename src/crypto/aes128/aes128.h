@@ -8,56 +8,59 @@
 namespace cryptocore::aes128 {
 
 /**
- * @brief Size of an AES block in bytes.
+ * @brief Размер блока AES в байтах.
  */
 inline constexpr std::size_t BLOCK_SIZE = 16;
 
 /**
- * @brief Size of an AES-128 key in bytes.
+ * @brief Размер ключа AES-128 в байтах.
  */
 inline constexpr std::size_t KEY_SIZE = 16;
 
 /**
- * @brief A single AES block (16 bytes).
+ * @brief Один блок AES (16 байт).
  */
 using Block = std::array<std::uint8_t, BLOCK_SIZE>;
 
 /**
- * @brief An AES-128 key (16 bytes).
+ * @brief Ключ AES-128 (16 байт).
  */
 using Key = std::array<std::uint8_t, KEY_SIZE>;
 
 /**
- * @brief Encrypt a single 16-byte block using AES-128.
+ * @brief Шифрует один 16-байтовый блок с помощью AES-128.
  *
- * @param block Plaintext block to encrypt.
- * @param key   16-byte AES-128 key.
- * @return     Encrypted 16-byte block.
+ * @param block Блок открытого текста для шифрования.
+ * @param key   16-байтовый ключ AES-128.
+ * @return     Зашифрованный 16-байтовый блок.
  *
- * @throws std::runtime_error If OpenSSL fails to initialize or process the block.
+ * @throws std::runtime_error Если OpenSSL не удаётся инициализировать
+ *         или обработать блок.
  *
- * @note This function operates on a single block only. It does not perform
- *       padding and does not implement any block cipher mode of operation.
- *       Use a mode from cryptocore::modes for encrypting data of arbitrary length.
+ * @note Эта функция работает только с одним блоком. Она не выполняет
+ *       дополнение и не реализует какой-либо режим блочного шифрования.
+ *       Для шифрования данных произвольной длины используйте режим из
+ *       cryptocore::modes.
  */
 Block encrypt_block(const Block& block, const Key& key);
 
 /**
- * @brief Decrypt a single 16-byte block using AES-128.
+ * @brief Расшифровывает один 16-байтовый блок с помощью AES-128.
  *
- * @param block Ciphertext block to decrypt.
- * @param key   16-byte AES-128 key.
- * @return     Decrypted 16-byte block.
+ * @param block Блок шифротекста для расшифрования.
+ * @param key   16-байтовый ключ AES-128.
+ * @return     Расшифрованный 16-байтовый блок.
  *
- * @throws std::runtime_error If OpenSSL fails to initialize or process the block.
+ * @throws std::runtime_error Если OpenSSL не удаётся инициализировать
+ *         или обработать блок.
  *
- * @note This function operates on a single block only. It does not perform
- *       padding removal and does not implement any block cipher mode of
- *       operation. Use a mode from cryptocore::modes for decrypting data of
- *       arbitrary length.
+ * @note Эта функция работает только с одним блоком. Она не выполняет
+ *       удаление дополнения и не реализует какой-либо режим блочного
+ *       шифрования. Для расшифрования данных произвольной длины
+ *       используйте режим из cryptocore::modes.
  */
 Block decrypt_block(const Block& block, const Key& key);
 
 }
 
-#endif // CRYPTOCORE_AES128_AES128_HPP
+#endif // CRYPTOCORE_AES128_AES128_H

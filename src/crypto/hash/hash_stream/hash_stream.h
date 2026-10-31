@@ -10,12 +10,12 @@
 namespace cryptocore::hash {
 
 /**
- * @brief Compute the SHA-256 digest of a file, streaming.
+ * @brief Вычисляет дайджест SHA-256 файла потоково.
  *
- * Reads the file in chunks via FileReader; memory use is independent of
- * file size. The file must be readable.
+ * Читает файл порциями через FileReader; потребление памяти не зависит
+ * от размера файла. Файл должен быть доступен для чтения.
  *
- * @throws utils::FileError If the file cannot be opened or read.
+ * @throws utils::FileError Если файл не удаётся открыть или прочитать.
  */
 sha256::Digest sha256_file(utils::FileReader& in);
 

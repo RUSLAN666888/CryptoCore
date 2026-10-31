@@ -7,24 +7,25 @@
 namespace cryptocore::cli {
 
 /**
- * @brief Parse command-line arguments for encryption/decryption.
+ * @brief Разбирает аргументы командной строки для шифрования/расшифрования.
  *
- * Expected form:
+ * Ожидаемая форма:
  *   cryptocore --algorithm aes --mode <mode> --encrypt|--decrypt
  *              --key <hex> --input <file> [--output <file>] [--iv <hex>]
  *
- * --mode is one of: ecb, cbc, cfb, ofb, ctr.
- * --iv is a 32-character hex string; allowed only when decrypting with
- * a mode that uses an IV (cbc, cfb, ofb, ctr). Rejected when encrypting
- * or with ECB.
+ * --mode принимает одно из значений: ecb, cbc, cfb, ofb, ctr.
+ * --iv — это 32-символьная hex-строка; допускается только при
+ * расшифровании в режиме, использующем IV (cbc, cfb, ofb, ctr).
+ * Отклоняется при шифровании или в режиме ECB.
  *
- * @param argc Argument count from main().
- * @param argv Argument vector from main().
- * @return Validated Args structure.
+ * @param argc Количество аргументов из main().
+ * @param argv Вектор аргументов из main().
+ * @return Проверенная структура Args.
  *
- * @throws ParseError If any argument is missing, malformed, duplicated,
- *         or conflicting (e.g. both --encrypt and --decrypt, or --iv
- *         given while encrypting).
+ * @throws ParseError Если какой-либо аргумент отсутствует, имеет
+ *         неверный формат, дублируется или конфликтует (например,
+ *         одновременно заданы --encrypt и --decrypt, либо --iv
+ *         указан при шифровании).
  */
 Args parse(int argc, char* argv[]);
 

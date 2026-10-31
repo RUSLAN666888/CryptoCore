@@ -9,34 +9,34 @@ namespace {
 
 using cryptocore::hash::sha256::SHA256;
 
-// RFC 2104, Section 2: block size for SHA-256 is 64 bytes.
+// RFC 2104, раздел 2: размер блока для SHA-256 равен 64 байтам.
 constexpr std::size_t BLOCK_SIZE = 64;
 
 /**
- * @brief Prepare the key per RFC 2104, Section 2.
+ * @brief Подготавливает ключ согласно RFC 2104, раздел 2.
  *
- * If the key is longer than the block size, hash it first.
- * Then pad with zeros to exactly BLOCK_SIZE bytes.
+ * Если ключ длиннее размера блока, сначала хеширует его.
+ * Затем дополняет нулями ровно до BLOCK_SIZE байт.
  */
 std::array<std::uint8_t, BLOCK_SIZE> prepare_key(const std::vector<std::uint8_t>& key) {
 
     std::array<std::uint8_t, BLOCK_SIZE> k{};
 
     if (key.size() > BLOCK_SIZE) {
-        // RFC 2104: "if the key is longer than B, then it is hashed
-        // to a string of length L using H".
+        // RFC 2104: "если ключ длиннее B, то он хешируется
+        // в строку длины L с помощью H".
         const auto hashed = cryptocore::hash::sha256::hash(key.data(), key.size());
         std::memcpy(k.data(), hashed.data(), hashed.size());
     } else {
         std::memcpy(k.data(), key.data(), key.size());
     }
 
-    // If shorter than block size, pad with zeros (already zero-initialized).
+    // Если короче размера блока, дополняем нулями (уже инициализировано нулями).
     return k;
 }
 
 /**
- * @brief XOR a prepared key with a repeated pad byte.
+ * @brief XOR подготовленного ключа с повторяющимся байтом-падом.
  */
 std::array<std::uint8_t, BLOCK_SIZE> xor_pad(const std::array<std::uint8_t, BLOCK_SIZE>& key, std::uint8_t pad) {
 
@@ -54,14 +54,14 @@ Digest compute(const std::vector<std::uint8_t>& key,
 
     const auto k = prepare_key(key);
 
-    // Inner: H((K ^ ipad) || message)
+    // Внутренняя часть: H((K ^ ipad) || message)
     const auto ipad = xor_pad(k, 0x36);
     SHA256 inner;
     inner.update(ipad.data(), ipad.size());
     inner.update(data, size);
     const auto inner_hash = inner.digest();
 
-    // Outer: H((K ^ opad) || inner_hash)
+    // Внешняя часть: H((K ^ opad) || inner_hash)
     const auto opad = xor_pad(k, 0x5c);
     SHA256 outer;
     outer.update(opad.data(), opad.size());
@@ -78,7 +78,7 @@ Digest compute_file(const std::vector<std::uint8_t>& key, utils::FileReader& in)
 
     const auto k = prepare_key(key);
 
-    // Inner hash: stream the file.
+    // Внутренний хеш: потоково читаем файл.
     const auto ipad = xor_pad(k, 0x36);
     SHA256 inner;
     inner.update(ipad.data(), ipad.size());
@@ -92,7 +92,7 @@ Digest compute_file(const std::vector<std::uint8_t>& key, utils::FileReader& in)
 
     const auto inner_hash = inner.digest();
 
-    // Outer hash.
+    // Внешний хеш.
     const auto opad = xor_pad(k, 0x5c);
     SHA256 outer;
     outer.update(opad.data(), opad.size());
@@ -102,7 +102,8 @@ Digest compute_file(const std::vector<std::uint8_t>& key, utils::FileReader& in)
 }
 
 bool verify(const Digest& expected, const Digest& computed) {
-    // Constant-time comparison to avoid timing attacks (RFC 2104 security note).
+    // Сравнение за постоянное время для защиты от атак по времени
+    // (примечание по безопасности RFC 2104).
     std::uint8_t diff = 0;
     for (std::size_t i = 0; i < expected.size(); ++i) {
         diff |= static_cast<std::uint8_t>(expected[i] ^ computed[i]);

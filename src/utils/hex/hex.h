@@ -10,7 +10,7 @@
 namespace cryptocore::utils {
 
 /**
- * @brief Raised when a hex string cannot be decoded.
+ * @brief Возбрасывается, когда hex-строку не удаётся декодировать.
  */
 class HexError : public std::invalid_argument {
 public:
@@ -18,32 +18,33 @@ public:
 };
 
 /**
- * @brief Decode a hexadecimal string into raw bytes.
+ * @brief Декодирует шестнадцатеричную строку в сырые байты.
  *
- * Accepts both lowercase and uppercase hex digits. The input must have
- * even length, since each byte is encoded by exactly two hex characters.
+ * Принимает как строчные, так и прописные hex-цифры. Вход должен
+ * иметь чётную длину, поскольку каждый байт кодируется ровно двумя
+ * hex-символами.
  *
- * @param hex Hex string, e.g. "00112233aabbccdd".
- * @return Decoded bytes.
+ * @param hex Hex-строка, например "00112233aabbccdd".
+ * @return Декодированные байты.
  *
- * @throws HexError If the string has odd length or contains a character
- *         outside [0-9a-fA-F].
+ * @throws HexError Если строка имеет нечётную длину или содержит
+ *         символ вне диапазона [0-9a-fA-F].
  *
- * @note An empty input string produces an empty output vector. This is
- *       well-defined and not an error.
+ * @note Пустая входная строка даёт пустой выходной вектор. Это
+ *       вполне определено и не является ошибкой.
  */
 std::vector<std::uint8_t> hex_to_bytes(const std::string& hex);
 
 /**
- * @brief Encode raw bytes as a lowercase hexadecimal string.
+ * @brief Кодирует сырые байты в шестнадцатеричную строку в нижнем регистре.
  *
- * Each byte is represented by exactly two hex characters, high nibble
- * first.
+ * Каждый байт представляется ровно двумя hex-символами, сначала
+ * старший полубайт.
  *
- * @param bytes Raw bytes to encode.
- * @return Lowercase hex string of length `2 * bytes.size()`.
+ * @param bytes Сырые байты для кодирования.
+ * @return Hex-строка в нижнем регистре длиной `2 * bytes.size()`.
  *
- * @note This function does not throw.
+ * @note Эта функция не выбрасывает исключений.
  */
 std::string bytes_to_hex(const std::vector<std::uint8_t>& bytes);
 

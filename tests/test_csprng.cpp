@@ -34,11 +34,12 @@ TEST(Csprng, ProducesUniqueValues) {
 }
 
 /**
- * @brief Generate 1000 keys of 16 bytes and verify all are unique.
+ * @brief Генерирует 1000 ключей по 16 байт и проверяет, что все они уникальны.
  *
- * A real CSPRNG will never produce a duplicate in this sample
- * (probability ~2^-128 per pair). Any duplicate indicates a critical
- * defect, such as a fixed value or a non-cryptographic generator.
+ * Настоящий CSPRNG никогда не выдаст дубликат в такой выборке
+ * (вероятность ~2^-128 на пару). Любой дубликат указывает на критический
+ * дефект, например на фиксированное значение или не криптографический
+ * генератор.
  */
 TEST(CsprngUniqueness, ThousandKeysAreUnique) {
     constexpr int kCount = 1000;

@@ -14,7 +14,7 @@ using aes128::BLOCK_SIZE;
 using aes128::Block;
 
 /**
- * @brief XOR two blocks byte by byte.
+ * @brief Побайтово выполняет XOR двух блоков.
  */
 Block xor_blocks(const Block& a, const Block& b) {
     Block result{};
@@ -25,21 +25,21 @@ Block xor_blocks(const Block& a, const Block& b) {
 }
 
 /**
- * @brief Encrypt one block in CBC: C = AES(P XOR prev).
+ * @brief Шифрует один блок в CBC: C = AES(P XOR prev).
  */
 Block encrypt_one(const Block& plain, const Block& prev, const aes128::Key& key) {
     return aes128::encrypt_block(xor_blocks(plain, prev), key);
 }
 
 /**
- * @brief Decrypt one block in CBC: P = AES^-1(C) XOR prev.
+ * @brief Расшифровывает один блок в CBC: P = AES^-1(C) XOR prev.
  */
 Block decrypt_one(const Block& cipher, const Block& prev, const aes128::Key& key) {
     return xor_blocks(aes128::decrypt_block(cipher, key), prev);
 }
 
 /**
- * @brief Copy `n` bytes from `src` into a Block, zero-padding the rest.
+ * @brief Копирует `n` байт из `src` в Block, дополняя остаток нулями.
  */
 Block to_block(const std::uint8_t* src, std::size_t n) {
     Block block{};
@@ -53,7 +53,7 @@ void encrypt_stream(utils::FileReader& in, utils::FileWriter& out, const aes128:
     std::uint8_t buffer[BLOCK_SIZE * 2] = {};
     const std::size_t got = in.read(buffer, sizeof(buffer));
 
-    // Empty input: one block of PKCS#7 padding (0x10 * 16).
+    // Пустой ввод: один блок дополнения PKCS#7 (0x10 * 16).
     if (got == 0) {
         Block padded{};
         padded.fill(static_cast<std::uint8_t>(BLOCK_SIZE));
@@ -62,7 +62,7 @@ void encrypt_stream(utils::FileReader& in, utils::FileWriter& out, const aes128:
         return;
     }
 
-    // Input fits in fewer than 2 blocks: pad and encrypt once.
+    // Ввод умещается менее чем в 2 блока: дополняем и шифруем один раз.
     if (got < BLOCK_SIZE * 2) {
         const std::vector<std::uint8_t> data(buffer, buffer + got);
         const auto padded = padding::pad(data);
@@ -77,27 +77,27 @@ void encrypt_stream(utils::FileReader& in, utils::FileWriter& out, const aes128:
         return;
     }
 
-    // Two full blocks in hand. First one is not the last.
+    // В руках два полных блока. Первый из них не последний.
     Block prev = iv;
 
     while (true) {
-        // Encrypt buffer[0..15].
+        // Шифруем buffer[0..15].
         const Block current = to_block(buffer, BLOCK_SIZE);
         const Block cipher = encrypt_one(current, prev, key);
         out.write(cipher.data(), BLOCK_SIZE);
         prev = cipher;
 
-        // Shift the second block to the front.
+        // Сдвигаем второй блок в начало.
         std::copy(buffer + BLOCK_SIZE, buffer + BLOCK_SIZE * 2, buffer);
 
-        // Read another block into the second half.
+        // Читаем ещё один блок во вторую половину.
         const std::size_t next_got = in.read(buffer + BLOCK_SIZE, BLOCK_SIZE);
 
         if (next_got == BLOCK_SIZE) {
-            continue;  // have two full blocks again
+            continue;  // снова есть два полных блока
         }
 
-        // Last block(s): combine remainder, pad, encrypt.
+        // Последний блок(и): объединяем остаток, дополняем, шифруем.
         const std::vector<std::uint8_t> tail(buffer, buffer + BLOCK_SIZE + next_got);
         const auto padded = padding::pad(tail);
 
@@ -121,7 +121,7 @@ void decrypt_stream(utils::FileReader& in, utils::FileWriter& out, const aes128:
         throw std::runtime_error("cbc: ciphertext size is not a multiple of the block size");
     }
 
-    // If there is only one block, it is the last one.
+    // Если блок только один, он же является последним.
     if (total == BLOCK_SIZE) {
         std::uint8_t buf[BLOCK_SIZE];
         in.read(buf, BLOCK_SIZE);
@@ -136,7 +136,7 @@ void decrypt_stream(utils::FileReader& in, utils::FileWriter& out, const aes128:
         return;
     }
 
-    // Read all but the last block as full blocks.
+    // Читаем все блоки, кроме последнего, как полные блоки.
     std::size_t remaining = total - BLOCK_SIZE;
     Block prev = iv;
 
@@ -152,7 +152,7 @@ void decrypt_stream(utils::FileReader& in, utils::FileWriter& out, const aes128:
         remaining -= BLOCK_SIZE;
     }
 
-    // Last block: decrypt, unpad, write remainder.
+    // Последний блок: расшифровываем, снимаем дополнение, записываем остаток.
     std::uint8_t buf[BLOCK_SIZE];
     in.read(buf, BLOCK_SIZE);
     const Block cipher = to_block(buf, BLOCK_SIZE);

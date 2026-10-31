@@ -8,33 +8,33 @@
 namespace cryptocore::modes::cbc {
 
 /**
- * @brief Encrypt a stream using AES-128 in CBC mode with PKCS#7 padding.
+ * @brief Шифрует поток с помощью AES-128 в режиме CBC с дополнением PKCS#7.
  *
- * Reads from @p in until EOF, writes ciphertext to @p out.
+ * Читает из @p in до EOF, записывает шифротекст в @p out.
  *
- * @param in  Input stream (plaintext).
- * @param out Output stream (ciphertext).
- * @param key 16-byte AES-128 key.
- * @param iv  16-byte initialization vector.
+ * @param in  Входной поток (открытый текст).
+ * @param out Выходной поток (шифротекст).
+ * @param key 16-байтовый ключ AES-128.
+ * @param iv  16-байтовый вектор инициализации.
  *
- * @throws std::runtime_error If the underlying AES primitive fails.
- * @throws utils::FileError  If reading or writing fails.
+ * @throws std::runtime_error Если базовая примитива AES даёт сбой.
+ * @throws utils::FileError  Если чтение или запись дают сбой.
  */
 void encrypt_stream(utils::FileReader& in, utils::FileWriter& out, const aes128::Key& key, const aes128::Block& iv);
 
 /**
- * @brief Decrypt a stream using AES-128 in CBC mode with PKCS#7 padding.
+ * @brief Расшифровывает поток с помощью AES-128 в режиме CBC с дополнением PKCS#7.
  *
- * Reads from @p in until EOF, writes plaintext to @p out.
+ * Читает из @p in до EOF, записывает открытый текст в @p out.
  *
- * @throws padding::PaddingError If the decrypted padding is invalid,
- *         which typically means a wrong key or corrupted ciphertext.
- * @throws std::runtime_error    If the ciphertext size is invalid or
- *         the underlying AES primitive fails.
- * @throws utils::FileError      If reading or writing fails.
+ * @throws padding::PaddingError Если расшифрованное дополнение некорректно,
+ *         что обычно означает неверный ключ или повреждённый шифротекст.
+ * @throws std::runtime_error    Если размер шифротекста некорректен или
+ *         базовая примитива AES даёт сбой.
+ * @throws utils::FileError      Если чтение или запись дают сбой.
  */
 void decrypt_stream(utils::FileReader& in, utils::FileWriter& out, const aes128::Key& key, const aes128::Block& iv);
 
 }
 
-#endif // CRYPTOCORE_MODES_CBC_HPP
+#endif // CRYPTOCORE_MODES_CBC_H

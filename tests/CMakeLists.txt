@@ -23,6 +23,7 @@ add_executable(cryptocore_tests
     test_ctr.cpp
     test_sha256.cpp
     test_sha3_256.cpp
+    test_hmac.cpp
 )
 
 target_link_libraries(cryptocore_tests PRIVATE

@@ -11,16 +11,16 @@ using aes128::BLOCK_SIZE;
 using aes128::Block;
 
 /**
- * @brief Increment a 128-bit big-endian counter by one.
+ * @brief Увеличивает 128-битный счётчик с прямым порядком байт на единицу.
  *
- * On overflow (all bytes become zero) the counter wraps; the caller
- * must ensure it never happens in practice.
+ * При переполнении (все байты становятся нулевыми) счётчик оборачивается;
+ * вызывающая сторона должна гарантировать, что на практике этого не произойдёт.
  */
 void increment_counter(Block& counter) {
     for (std::size_t i = BLOCK_SIZE; i-- > 0; ) {
         counter[i] = static_cast<std::uint8_t>(counter[i] + 1);
         if (counter[i] != 0) {
-            return;  // no carry
+            return;  // нет переноса
         }
     }
 }

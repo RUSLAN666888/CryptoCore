@@ -9,7 +9,7 @@
 namespace cryptocore::csprng {
 
 /**
- * @brief Raised when the random number generator fails.
+ * @brief Возбрасывается, когда генератор случайных чисел даёт сбой.
  */
 class RandomError : public std::runtime_error {
 public:
@@ -17,22 +17,22 @@ public:
 };
 
 /**
- * @brief Fill `buffer` with `size` cryptographically secure random bytes.
+ * @brief Заполняет `buffer` `size` криптографически стойкими случайными байтами.
  *
- * Backed by OpenSSL's RAND_bytes(), which draws entropy from the
- * operating system. Suitable for keys and IVs.
+ * Основано на OpenSSL RAND_bytes(), который черпает энтропию из
+ * операционной системы. Подходит для ключей и IV.
  *
- * @param buffer Destination buffer. Must be at least `size` bytes long.
- * @param size   Number of bytes to generate. Zero is allowed.
+ * @param buffer Целевой буфер. Должен быть длиной не менее `size` байт.
+ * @param size   Количество байт для генерации. Ноль допускается.
  *
- * @throws RandomError If the generator fails.
+ * @throws RandomError Если генератор даёт сбой.
  */
 void generate_random_bytes(std::uint8_t* buffer, std::size_t size);
 
 /**
- * @brief Generate `size` cryptographically secure random bytes.
+ * @brief Генерирует `size` криптографически стойких случайных байтов.
  *
- * @throws RandomError If the generator fails.
+ * @throws RandomError Если генератор даёт сбой.
  */
 std::vector<std::uint8_t> generate_random_bytes(std::size_t size);
 

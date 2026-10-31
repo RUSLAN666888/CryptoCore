@@ -16,46 +16,46 @@ namespace cryptocore::mac::hmac {
 using Digest = cryptocore::hash::sha256::Digest;
 
 /**
- * @brief Compute HMAC-SHA256 of a buffer, per RFC 2104.
+ * @brief Вычисляет HMAC-SHA256 для буфера согласно RFC 2104.
  *
  * HMAC(K, m) = H((K ^ opad) || H((K ^ ipad) || m))
- * where H is SHA-256, ipad = 0x36 repeated, opad = 0x5c repeated.
+ * где H — это SHA-256, ipad = повторяющийся 0x36, opad = повторяющийся 0x5c.
  *
- * @param key  Secret key of any length.
- * @param data Message bytes.
- * @param size Number of bytes.
- * @return 32-byte HMAC tag.
+ * @param key  Секретный ключ произвольной длины.
+ * @param data Байты сообщения.
+ * @param size Количество байт.
+ * @return 32-байтовый тег HMAC.
  *
- * @throws std::runtime_error If SHA-256 fails.
+ * @throws std::runtime_error Если SHA-256 даёт сбой.
  */
 Digest compute(const std::vector<std::uint8_t>& key,
                const std::uint8_t* data, std::size_t size);
 
 /**
- * @brief Convenience overload for strings.
+ * @brief Удобная перегрузка для строк.
  */
 Digest compute(const std::vector<std::uint8_t>& key, const std::string& data);
 
 /**
- * @brief Compute HMAC-SHA256 of a file, streaming.
+ * @brief Вычисляет HMAC-SHA256 файла потоково.
  *
- * Reads the file in chunks via FileReader; memory use is independent
- * of file size.
+ * Читает файл порциями через FileReader; потребление памяти не зависит
+ * от размера файла.
  *
- * @throws utils::FileError If the file cannot be opened or read.
- * @throws std::runtime_error If SHA-256 fails.
+ * @throws utils::FileError Если файл не удаётся открыть или прочитать.
+ * @throws std::runtime_error Если SHA-256 даёт сбой.
  */
 Digest compute_file(const std::vector<std::uint8_t>& key, utils::FileReader& in);
 
 /**
- * @brief Verify an HMAC tag against a computed one in constant time.
+ * @brief Проверяет тег HMAC на соответствие вычисленному за постоянное время.
  *
- * @return true if tags match.
+ * @return true, если теги совпадают.
  */
 bool verify(const Digest& expected, const Digest& computed);
 
 /**
- * @brief Return the digest as a lowercase hex string.
+ * @brief Возвращает дайджест в виде hex-строки в нижнем регистре.
  */
 std::string to_hex(const Digest& digest);
 

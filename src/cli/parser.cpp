@@ -14,14 +14,14 @@ namespace {
 using cryptocore::utils::hex_to_bytes;
 
 /**
- * @brief Read the value that follows a flag and advance the index.
+ * @brief Считывает значение, следующее за флагом, и продвигает индекс.
  *
- * @param argv Argument vector.
- * @param argc Argument count.
- * @param i    Index of the flag. Advanced past the value on success.
- * @param flag Flag name, used in the error message.
- * @return The value string.
- * @throws ParseError If the value is missing.
+ * @param argv Вектор аргументов.
+ * @param argc Количество аргументов.
+ * @param i    Индекс флага. При успехе продвигается за значение.
+ * @param flag Имя флага, используется в сообщении об ошибке.
+ * @return Строка значения.
+ * @throws ParseError Если значение отсутствует.
  */
 std::string take_value(char* argv[], int argc, int& i, const char* flag) {
     if (i + 1 >= argc) {
@@ -32,9 +32,10 @@ std::string take_value(char* argv[], int argc, int& i, const char* flag) {
 }
 
 /**
- * @brief Parse an AES-128 key from a 32-character hex string.
+ * @brief Разбирает ключ AES-128 из 32-символьной hex-строки.
  *
- * @throws ParseError If the string is not valid hex or not 16 bytes long.
+ * @throws ParseError Если строка не является корректным hex или её длина
+ *         не равна 16 байтам.
  */
 aes128::Key parse_key(const std::string& hex) {
     std::vector<std::uint8_t> bytes;
@@ -56,9 +57,9 @@ aes128::Key parse_key(const std::string& hex) {
 }
 
 /**
- * @brief Throw if a flag has already been seen.
+ * @brief Выбрасывает исключение, если флаг уже встречался.
  *
- * @throws ParseError If @p already_set is true.
+ * @throws ParseError Если @p already_set равно true.
  */
 void reject_duplicate(bool already_set, const char* flag) {
     if (already_set) {
@@ -67,9 +68,10 @@ void reject_duplicate(bool already_set, const char* flag) {
 }
 
 /**
- * @brief Parse a 16-byte IV from a 32-character hex string.
+ * @brief Разбирает 16-байтовый IV из 32-символьной hex-строки.
  *
- * @throws ParseError If the string is not valid hex or not 16 bytes long.
+ * @throws ParseError Если строка не является корректным hex или её длина
+ *         не равна 16 байтам.
  */
 aes128::Block parse_iv(const std::string& hex) {
     std::vector<std::uint8_t> bytes;
@@ -179,7 +181,7 @@ Args parse(int argc, char* argv[]) {
         }
     }
 
-    // ---- Required arguments ----
+    // ---- Обязательные аргументы ----
     if (!algorithm_set) {
         throw ParseError("missing required argument: --algorithm");
     }
@@ -190,7 +192,7 @@ Args parse(int argc, char* argv[]) {
         throw ParseError("missing required argument: --input");
     }
 
-    // ---- Operation ----
+    // ---- Операция ----
     if (encrypt_set && decrypt_set) {
         throw ParseError("--encrypt and --decrypt are mutually exclusive");
     }
@@ -198,12 +200,12 @@ Args parse(int argc, char* argv[]) {
         throw ParseError("one of --encrypt or --decrypt is required");
     }
 
-    // ---- Key: required only for decryption ----
+    // ---- Ключ: обязателен только для расшифрования ----
     if (decrypt_set && !key_set) {
         throw ParseError("missing required argument: --key");
     }
 
-    // ---- IV rules ----
+    // ---- Правила для IV ----
     if (iv_set && encrypt_set) {
         throw ParseError("--iv is not allowed when encrypting");
     }

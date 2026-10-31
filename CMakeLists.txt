@@ -21,6 +21,7 @@ add_library(cryptocore_lib STATIC
     src/crypto/hash/sha256/sha256.cpp
     src/crypto/hash/sha3_256/sha3_256.cpp
     src/crypto/hash/hash_stream/hash_stream.cpp
+    src/crypto/hmac/hmac.cpp
     src/utils/hex/hex.cpp
     src/utils/file_io/file_io.cpp
 )
@@ -39,6 +40,7 @@ target_include_directories(cryptocore_lib PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src/crypto/hash/sha3_256
     ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/hex
     ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/file_io
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/crypto/hmac
 )
 
 target_link_libraries(cryptocore_lib PUBLIC

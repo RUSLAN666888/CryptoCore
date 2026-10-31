@@ -8,28 +8,28 @@
 namespace cryptocore::modes::ofb {
 
 /**
- * @brief Encrypt a stream using AES-128 in OFB mode.
+ * @brief Шифрует поток с помощью AES-128 в режиме OFB.
  *
- * No padding is applied; the last block may be partial.
+ * Дополнение не применяется; последний блок может быть частичным.
  *
- * @param in  Input stream (plaintext).
- * @param out Output stream (ciphertext).
- * @param key 16-byte AES-128 key.
- * @param iv  16-byte initialization vector.
+ * @param in  Входной поток (открытый текст).
+ * @param out Выходной поток (шифротекст).
+ * @param key 16-байтовый ключ AES-128.
+ * @param iv  16-байтовый вектор инициализации.
  *
- * @throws std::runtime_error If the underlying AES primitive fails.
- * @throws utils::FileError  If reading or writing fails.
+ * @throws std::runtime_error Если базовая примитива AES даёт сбой.
+ * @throws utils::FileError  Если чтение или запись дают сбой.
  */
 void encrypt_stream(utils::FileReader& in, utils::FileWriter& out, const aes128::Key& key, const aes128::Block& iv);
 
 /**
- * @brief Decrypt a stream using AES-128 in OFB mode.
+ * @brief Расшифровывает поток с помощью AES-128 в режиме OFB.
  *
- * @throws std::runtime_error If the underlying AES primitive fails.
- * @throws utils::FileError  If reading or writing fails.
+ * @throws std::runtime_error Если базовая примитива AES даёт сбой.
+ * @throws utils::FileError  Если чтение или запись дают сбой.
  */
 void decrypt_stream(utils::FileReader& in, utils::FileWriter& out, const aes128::Key& key, const aes128::Block& iv);
 
 }
 
-#endif // CRYPTOCORE_MODES_OFB_HPP
+#endif // CRYPTOCORE_MODES_OFB_H
