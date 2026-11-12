@@ -1,4 +1,3 @@
-// src/cli/parser.h
 #ifndef CRYPTOCORE_CLI_PARSER_H
 #define CRYPTOCORE_CLI_PARSER_H
 
@@ -11,24 +10,19 @@ namespace cryptocore::cli {
  *
  * Ожидаемая форма:
  *   cryptocore --algorithm aes --mode <mode> --encrypt|--decrypt
- *              --key <hex> --input <file> [--output <file>] [--iv <hex>]
+ *              --key <hex> --input <file> [--output <file>]
+ *              [--iv <hex>] [--aad <hex>]
  *
- * --mode принимает одно из значений: ecb, cbc, cfb, ofb, ctr.
- * --iv — это 32-символьная hex-строка; допускается только при
- * расшифровании в режиме, использующем IV (cbc, cfb, ofb, ctr).
- * Отклоняется при шифровании или в режиме ECB.
+ * --mode: ecb, cbc, cfb, ofb, ctr, gcm, etm.
+ * --iv: 32 hex-символа (16 байт) для cbc/cfb/ofb/ctr,
+ *       24 hex-символа (12 байт) для gcm.
+ *       Разрешён только при расшифровании, кроме ECB/ETM.
+ * --aad: hex-строка, только для gcm/etm. Необязателен.
  *
- * @param argc Количество аргументов из main().
- * @param argv Вектор аргументов из main().
- * @return Проверенная структура Args.
- *
- * @throws ParseError Если какой-либо аргумент отсутствует, имеет
- *         неверный формат, дублируется или конфликтует (например,
- *         одновременно заданы --encrypt и --decrypt, либо --iv
- *         указан при шифровании).
+ * @throws ParseError Если аргумент отсутствует, неверного формата,
+ *         дублируется или конфликтует.
  */
 Args parse(int argc, char* argv[]);
 
 }
-
-#endif // CRYPTOCORE_CLI_PARSER_H
+#endif

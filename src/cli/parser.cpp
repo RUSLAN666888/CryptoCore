@@ -1,6 +1,4 @@
-// src/cli/parser.cpp
 #include "parser.h"
-
 #include "hex.h"
 
 #include <algorithm>
@@ -13,16 +11,6 @@ namespace {
 
 using cryptocore::utils::hex_to_bytes;
 
-/**
- * @brief Считывает значение, следующее за флагом, и продвигает индекс.
- *
- * @param argv Вектор аргументов.
- * @param argc Количество аргументов.
- * @param i    Индекс флага. При успехе продвигается за значение.
- * @param flag Имя флага, используется в сообщении об ошибке.
- * @return Строка значения.
- * @throws ParseError Если значение отсутствует.
- */
 std::string take_value(char* argv[], int argc, int& i, const char* flag) {
     if (i + 1 >= argc) {
         throw ParseError(std::string(flag) + " requires a value");
@@ -31,12 +19,6 @@ std::string take_value(char* argv[], int argc, int& i, const char* flag) {
     return argv[i];
 }
 
-/**
- * @brief Разбирает ключ AES-128 из 32-символьной hex-строки.
- *
- * @throws ParseError Если строка не является корректным hex или её длина
- *         не равна 16 байтам.
- */
 aes128::Key parse_key(const std::string& hex) {
     std::vector<std::uint8_t> bytes;
     try {
@@ -56,24 +38,13 @@ aes128::Key parse_key(const std::string& hex) {
     return key;
 }
 
-/**
- * @brief Выбрасывает исключение, если флаг уже встречался.
- *
- * @throws ParseError Если @p already_set равно true.
- */
 void reject_duplicate(bool already_set, const char* flag) {
     if (already_set) {
         throw ParseError(std::string(flag) + " specified more than once");
     }
 }
 
-/**
- * @brief Разбирает 16-байтовый IV из 32-символьной hex-строки.
- *
- * @throws ParseError Если строка не является корректным hex или её длина
- *         не равна 16 байтам.
- */
-aes128::Block parse_iv(const std::string& hex) {
+std::vector<std::uint8_t> parse_iv(const std::string& hex) {
     std::vector<std::uint8_t> bytes;
     try {
         bytes = hex_to_bytes(hex);
@@ -81,15 +52,12 @@ aes128::Block parse_iv(const std::string& hex) {
         throw ParseError(std::string("--iv is not valid hex: ") + e.what());
     }
 
-    if (bytes.size() != aes128::BLOCK_SIZE) {
+    if (bytes.size() != 16 && bytes.size() != 12) {
         throw ParseError(
-            "--iv must be exactly 32 hex characters ("
+            "--iv must be 32 or 24 hex characters ("
             + std::to_string(bytes.size() * 2) + " given)");
     }
-
-    aes128::Block iv{};
-    std::copy(bytes.begin(), bytes.end(), iv.begin());
-    return iv;
+    return bytes;
 }
 
 } // namespace
@@ -104,6 +72,7 @@ Args parse(int argc, char* argv[]) {
     bool mode_set = false;
     bool key_set = false;
     bool iv_set = false;
+    bool aad_set = false;
     bool input_set = false;
     bool output_set = false;
     bool encrypt_set = false;
@@ -129,10 +98,12 @@ Args parse(int argc, char* argv[]) {
             else if (value == "cfb") args.mode = Mode::CFB;
             else if (value == "ofb") args.mode = Mode::OFB;
             else if (value == "ctr") args.mode = Mode::CTR;
+            else if (value == "gcm") args.mode = Mode::GCM;
+            else if (value == "etm") args.mode = Mode::ETM;
             else {
                 throw ParseError(
-                    "--mode must be one of: ecb, cbc, cfb, ofb, ctr (got '"
-                    + value + "')");
+                    "--mode must be one of: ecb, cbc, cfb, ofb, ctr, gcm, etm"
+                    " (got '" + value + "')");
             }
             mode_set = true;
 
@@ -158,6 +129,16 @@ Args parse(int argc, char* argv[]) {
             args.iv = parse_iv(value);
             iv_set = true;
 
+        } else if (flag == "--aad") {
+            reject_duplicate(aad_set, "--aad");
+            const std::string value = take_value(argv, argc, i, "--aad");
+            try {
+                args.aad = hex_to_bytes(value);
+            } catch (const std::exception& e) {
+                throw ParseError(std::string("--aad is not valid hex: ") + e.what());
+            }
+            aad_set = true;
+
         } else if (flag == "--input") {
             reject_duplicate(input_set, "--input");
             const std::string value = take_value(argv, argc, i, "--input");
@@ -181,16 +162,10 @@ Args parse(int argc, char* argv[]) {
         }
     }
 
-    // ---- Обязательные аргументы ----
-    if (!algorithm_set) {
-        throw ParseError("missing required argument: --algorithm");
-    }
-    if (!mode_set) {
-        throw ParseError("missing required argument: --mode");
-    }
-    if (!input_set) {
-        throw ParseError("missing required argument: --input");
-    }
+    // ---- Обязательные ----
+    if (!algorithm_set) throw ParseError("missing required argument: --algorithm");
+    if (!mode_set)      throw ParseError("missing required argument: --mode");
+    if (!input_set)     throw ParseError("missing required argument: --input");
 
     // ---- Операция ----
     if (encrypt_set && decrypt_set) {
@@ -200,17 +175,34 @@ Args parse(int argc, char* argv[]) {
         throw ParseError("one of --encrypt or --decrypt is required");
     }
 
-    // ---- Ключ: обязателен только для расшифрования ----
+    // ---- Ключ ----
     if (decrypt_set && !key_set) {
         throw ParseError("missing required argument: --key");
     }
 
-    // ---- Правила для IV ----
+    // ---- AAD: только для GCM и ETM ----
+    if (aad_set && args.mode != Mode::GCM && args.mode != Mode::ETM) {
+        throw ParseError("--aad is only used with --mode gcm or etm");
+    }
+
+    // ---- IV ----
     if (iv_set && encrypt_set) {
         throw ParseError("--iv is not allowed when encrypting");
     }
     if (iv_set && args.mode == Mode::ECB) {
         throw ParseError("--iv is not used in ECB mode");
+    }
+    if (iv_set && args.mode == Mode::ETM) {
+        throw ParseError("--iv is not used in ETM mode");
+    }
+    if (iv_set && args.mode == Mode::GCM && args.iv->size() != 12) {
+        throw ParseError("--iv for GCM must be 12 bytes (24 hex characters)");
+    }
+    if (iv_set &&
+        (args.mode == Mode::CBC || args.mode == Mode::CFB ||
+         args.mode == Mode::OFB || args.mode == Mode::CTR) &&
+        args.iv->size() != 16) {
+        throw ParseError("--iv must be 16 bytes (32 hex characters)");
     }
 
     return args;

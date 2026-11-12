@@ -21,7 +21,11 @@ add_library(cryptocore_lib STATIC
     src/crypto/hash/sha256/sha256.cpp
     src/crypto/hash/sha3_256/sha3_256.cpp
     src/crypto/hash/hash_stream/hash_stream.cpp
+    src/crypto/aead/gcm/gcm.cpp
     src/crypto/hmac/hmac.cpp
+    src/crypto/kdf/hierarchy.cpp
+    src/crypto/kdf/pbkdf2.cpp
+    src/crypto/aead/encrypt_then_mac.cpp
     src/utils/hex/hex.cpp
     src/utils/file_io/file_io.cpp
 )
@@ -41,6 +45,9 @@ target_include_directories(cryptocore_lib PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/hex
     ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/file_io
     ${CMAKE_CURRENT_SOURCE_DIR}/src/crypto/hmac
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/crypto/aead/gcm
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/crypto/aead
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/crypto/kdf
 )
 
 target_link_libraries(cryptocore_lib PUBLIC

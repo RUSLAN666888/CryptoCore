@@ -6,7 +6,7 @@
 #include <cstring>
 #include <stdexcept>
 
-namespace cryptocore::modes::gcm {
+namespace cryptocore::aead::gcm {
 
 namespace {
 

@@ -1,65 +1,55 @@
-// src/cli/args.h
 #ifndef CRYPTOCORE_CLI_ARGS_H
 #define CRYPTOCORE_CLI_ARGS_H
 
 #include "aes128.h"
 
+#include <cstdint>
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 namespace cryptocore::cli {
 
-/**
- * @brief Возбрасывается, когда аргументы командной строки некорректны.
- */
 class ParseError : public std::runtime_error {
 public:
     using std::runtime_error::runtime_error;
 };
 
-/**
- * @brief Алгоритм шифрования, выбранный пользователем.
- */
 enum class Algorithm {
     AES,
 };
 
-/**
- * @brief Режим блочного шифрования, выбранный пользователем.
- */
 enum class Mode {
     ECB,
     CBC,
     CFB,
     OFB,
     CTR,
+    GCM,
+    ETM,
 };
 
-/**
- * @brief Выполняемая операция.
- */
 enum class Operation {
     Encrypt,
     Decrypt,
 };
 
-/**
- * @brief Разобранные аргументы командной строки для шифрования/расшифрования.
- *
- * Все поля проверяются парсером. Отсутствующие необязательные поля
- * представлены значением std::nullopt.
- */
 struct Args {
     Algorithm algorithm = Algorithm::AES;
     Mode mode = Mode::ECB;
-    Operation operation = Operation::Encrypt;  // перезаписывается парсером
+    Operation operation = Operation::Encrypt;
+
     std::optional<aes128::Key> key;
-    std::optional<aes128::Block> iv;
+
+    // 12 байт для GCM, 16 для CBC/CFB/OFB/CTR. ETM --iv не использует.
+    std::optional<std::vector<std::uint8_t>> iv;
+
+    std::vector<std::uint8_t> aad;
+
     std::string input;
     std::optional<std::string> output;
 };
 
 }
-
-#endif // CRYPTOCORE_CLI_ARGS_H
+#endif

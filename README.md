@@ -124,6 +124,61 @@ IV читается из первых 16 байт входного файла.
     --input backup.tar --output backup.sha3
 ```
 
+### Шифрование с GCM и AAD
+
+GCM обеспечивает и конфиденциальность, и аутентификацию. AAD
+(associated data) передаётся открыто, но защищается от подмены:
+
+```bash
+./build/CryptoCore --algorithm aes --mode gcm --encrypt \
+    --key 00112233445566778899aabbccddeeff \
+    --input plaintext.txt --output ciphertext.bin \
+    --aad aabbccddeeff
+```
+
+Формат файла: `<12-байтовый nonce><шифротекст><16-байтовый тег>`.
+Nonce генерируется случайно при каждом шифровании.
+
+Расшифрование с тем же AAD:
+
+```bash
+./build/CryptoCore --algorithm aes --mode gcm --decrypt \
+    --key 00112233445566778899aabbccddeeff \
+    --input ciphertext.bin --output plaintext.txt \
+    --aad aabbccddeeff
+> [SUCCESS] Decryption completed successfully
+```
+
+Если AAD не совпадает или шифротекст изменён:
+
+```
+[ERROR] Authentication failed: ...
+Exit code: 1
+```
+
+Выходной файл **не создаётся**.
+
+### Шифрование с Encrypt-then-MAC
+
+Encrypt-then-MAC комбинирует CTR и HMAC-SHA256. Ключи шифрования
+и MAC выводятся из master key через `derive_key`:
+
+```bash
+./build/CryptoCore --algorithm aes --mode etm --encrypt \
+    --key 00112233445566778899aabbccddeeff \
+    --input plaintext.txt --output ciphertext.bin \
+    --aad aabbccddeeff
+
+./build/CryptoCore --algorithm aes --mode etm --decrypt \
+    --key 00112233445566778899aabbccddeeff \
+    --input ciphertext.bin --output plaintext.txt \
+    --aad aabbccddeeff
+```
+
+Формат файла: `<16-байтовый IV><шифротекст><32-байтовый HMAC>`.
+`--iv` для ETM не используется — IV читается из файла.
+
+
 ## Аргументы
 
 ### Шифрование / расшифрование
@@ -131,16 +186,20 @@ IV читается из первых 16 байт входного файла.
 | Флаг          | Описание                                                  |
 |---------------|-----------------------------------------------------------|
 | `--algorithm` | Алгоритм шифра. Сейчас только `aes`.                       |
-| `--mode`      | Режим шифра: `ecb`, `cbc`, `cfb`, `ofb`, `ctr`.            |
+| `--mode`      | Режим шифра: `ecb`, `cbc`, `cfb`, `ofb`, `ctr`, `gcm`, `etm`|
 | `--encrypt`   | Зашифровать входной файл.                                  |
 | `--decrypt`   | Расшифровать входной файл.                                 |
 | `--key`       | 16-байтовый ключ AES-128 в виде 32-символьной hex-строки.  |
-| `--iv`        | 16-байтовый IV в виде 32-символьной hex-строки. Разрешён   |
-|               | только с `--decrypt` и только для `cbc`, `cfb`, `ofb`, `ctr`.|
+| `--iv`        | 32 hex-символа (16 байт) для `cbc`/`cfb`/`ofb`/`ctr`,      |
+|               | 24 hex-символа (12 байт) для `gcm`. Разрешён только с      |
+|               | `--decrypt` и только для этих режимов. Для `etm` не        |
+|               | используется.                                              |
 | `--input`     | Путь к входному файлу.                                     |
 | `--output`    | Путь к выходному файлу. Необязателен; по умолчанию          |
 |               | `<input>.enc` для шифрования и `<input>.dec` для           |
 |               | расшифрования.                                             |
+| `--aad`       | Associated data в виде hex-строки. Только для `gcm` и      |
+|               | `etm`. Необязателен; если не задан — пустой.               |
 
 Должен быть указан ровно один из `--encrypt` или `--decrypt`.
 `--algorithm`, `--mode` и `--input` обязательны.
@@ -174,6 +233,14 @@ IV читается из первых 16 байт входного файла.
 
 ECB не использует IV и отклоняет `--iv`.
 
+**GCM.** Использует 12-байтовый nonce вместо 16-байтового IV.
+Nonce генерируется случайно при шифровании и записывается в начало
+файла. При расшифровании nonce читается из первых 12 байт файла
+либо передаётся через `--iv` (24 hex-символа).
+
+**ETM.** Использует 16-байтовый IV, который всегда читается из
+первых 16 байт файла. Флаг `--iv` для ETM отклоняется.
+
 ## Обработка ключа
 
 Если указан `--key`, инструмент использует его как есть. Эвристика
@@ -203,6 +270,69 @@ ECB не использует IV и отклоняет `--iv`.
 
 **SHA3-256** предоставляется через OpenSSL EVP (`EVP_sha3_256`), как
 разрешено HASH-3 в спецификации курса.
+
+## AEAD: GCM и Encrypt-then-MAC
+
+AEAD (Authenticated Encryption with Associated Data) — это шифрование,
+которое одновременно обеспечивает конфиденциальность и аутентификацию.
+Изменение любого бита шифротекста, тега или AAD приводит к отказу
+аутентификации и **отсутствию вывода**.
+
+### GCM
+
+Реализован с нуля по NIST SP 800-38D:
+
+- CTR для шифрования (счётчик инкрементируется только в последних 4 байтах).
+- GHASH для аутентификации: умножение в GF(2^128) с неприводимым
+  многочленом `x^128 + x^7 + x^2 + x + 1`.
+- Предвычисленная таблица (Shoup, 32 × 16 нибблов) для умножения.
+- Тег — 16 байт, добавляется в конец файла.
+- При расшифровании тег проверяется **до** вывода plaintext.
+
+Проходит тестовые векторы NIST SP 800-38D (Test Case 1–4).
+
+### Encrypt-then-MAC
+
+Комбинирует CTR и HMAC-SHA256 по формуле:
+
+```
+C = CTR(K_enc, IV, P)
+T = HMAC-SHA256(K_mac, C || AAD)
+output = IV || C || T
+```
+
+`K_enc` и `K_mac` — независимые ключи, выводимые из master key через
+`derive_key(master, "encryption" | "authentication", ...)`.
+
+При расшифровании тег проверяется **до** вывода plaintext.
+Сравнение — constant-time (XOR-накопление).
+
+### Предупреждение
+
+При провале аутентификации GCM или Encrypt-then-MAC:
+
+- никакой открытый текст не выводится;
+- выходной файл не создаётся (или удаляется, если был создан);
+- инструмент завершается с ненулевым кодом возврата;
+- в stderr печатается `[ERROR] Authentication failed: ...`.
+
+Это **катастрофический отказ**. Не игнорируйте его. Не пытайтесь
+«частично расшифровать» данные. Если тег не сошёлся — данные
+повреждены или подменены.
+
+### Ограничения
+
+- **GCM nonce:** поддерживается только 12-байтовый nonce (96 бит),
+  как рекомендует NIST SP 800-38D. Другие длины не поддерживаются.
+- **AAD:** передаётся как непрерывный буфер, ограниченный доступной
+  памятью. Тесты используют до 1 МБ. Streaming AAD не реализован.
+- **Nonce reuse:** GCM катастрофически ломается при повторном
+  использовании nonce с одним ключом. CLI генерирует случайный nonce
+  на каждый вызов, но не отслеживает повторы между вызовами —
+  это ответственность пользователя/протокола.
+- **Память:** основной файл читается целиком для AEAD-режимов
+  (GCM, ETM). Для файлов больше доступной RAM используйте потоковые
+  утилиты (`openssl enc`).
 
 ## Тестирование
 
@@ -277,6 +407,8 @@ sha256sum plain.txt
 ./scripts/test_sprint2.sh    # круговое преобразование CBC, CFB, OFB, CTR и OpenSSL
 ./scripts/test_sprint3.sh    # генерация ключей и расшифрование
 ./scripts/test_sprint4.sh    # хеширование и потоковая обработка больших файлов
+./scripts/test_sprint5.sh    # HMAC и проверка (RFC 4231, verify)
+./scripts/test_sprint6.sh    # GCM и Encrypt-then-MAC (NIST, tampering, формат)
 ```
 
 Каждый скрипт требует собранный бинарный файл и `openssl` в `PATH`.
@@ -300,44 +432,122 @@ ctest --test-dir build --output-on-failure
 ```
 CryptoCore/
 ├── CMakeLists.txt              Конфигурация сборки верхнего уровня
-├── Makefile                    Удобная обёртка вокруг CMake
+├── Makefile                    Обёртка вокруг CMake
 ├── main.cpp                    Точка входа CLI и диспетчеризация подкоманд
 ├── src/
 │   ├── cli/                    Разбор аргументов, логика запуска, dgst
+│   │   ├── args.h
+│   │   ├── parser.h
+│   │   ├── parser.cpp
+│   │   ├── run.h
+│   │   ├── run.cpp
+│   │   ├── dgst.h
+│   │   └── dgst.cpp
+│   │
 │   ├── crypto/
-│   │   ├── aes128/             Примитива блока AES-128 (обёртка OpenSSL)
+│   │   ├── aes128/             AES-128 блок (обёртка OpenSSL EVP)
+│   │   │   ├── aes128.h
+│   │   │   └── aes128.cpp
+│   │   ├── aead/
+│   │   │   ├── encrypt_then_mac.h
+│   │   │   ├── encrypt_then_mac.cpp
+│   │   │   └── gcm/            GCM (NIST SP 800-38D)
+│   │   │       ├── gcm.h
+│   │   │       └── gcm.cpp
 │   │   ├── hash/
 │   │   │   ├── sha256/         SHA-256 с нуля (FIPS 180-4)
+│   │   │   │   ├── sha256.h
+│   │   │   │   └── sha256.cpp
 │   │   │   ├── sha3_256/       SHA3-256 через OpenSSL EVP
-│   │   │   └── hash_stream.*   Потоковое хеширование файлов
+│   │   │   │   ├── sha3_256.h
+│   │   │   │   └── sha3_256.cpp
+│   │   │   └── hash_stream/    Потоковое хеширование файлов
+│   │   │       ├── hash_stream.h
+│   │   │       └── hash_stream.cpp
+│   │   ├── hmac/               HMAC-SHA256 (RFC 2104)
+│   │   │   ├── hmac.h
+│   │   │   └── hmac.cpp
+│   │   ├── kdf/
+│   │   │   ├── pbkdf2.h        PBKDF2-HMAC-SHA256 (RFC 2898)
+│   │   │   ├── pbkdf2.cpp
+│   │   │   ├── hierarchy.h     derive_key (иерархия ключей)
+│   │   │   └── hierarchy.cpp
 │   │   ├── modes/
-│   │   │   ├── ecb/            Режим ECB
-│   │   │   ├── cbc/            Режим CBC
-│   │   │   ├── cfb/            Режим CFB
-│   │   │   ├── ofb/            Режим OFB
-│   │   │   ├── ctr/            Режим CTR
+│   │   │   ├── ecb/
+│   │   │   │   ├── ecb.h
+│   │   │   │   └── ecb.cpp
+│   │   │   ├── cbc/
+│   │   │   │   ├── cbc.h
+│   │   │   │   └── cbc.cpp
+│   │   │   ├── cfb/
+│   │   │   │   ├── cfb.h
+│   │   │   │   └── cfb.cpp
+│   │   │   ├── ofb/
+│   │   │   │   ├── ofb.h
+│   │   │   │   └── ofb.cpp
+│   │   │   ├── ctr/
+│   │   │   │   ├── ctr.h
+│   │   │   │   └── ctr.cpp
 │   │   │   └── padding/        Дополнение PKCS#7
-│   │   └── utils/
-│   │       ├── file_io/        Бинарный файловый ввод-вывод
-│   │       └── hex/            Преобразование hex
-│   ├── csprng/                 Криптографически стойкие случайные числа
-│   └── ...
+│   │   │       ├── padding.h
+│   │   │       └── padding.cpp
+│   │   └── csprng/             CSPRNG (OpenSSL RAND_bytes)
+│   │       ├── csprng.h
+│   │       └── csprng.cpp
+│   │
+│   └── utils/
+│       ├── hex/                Преобразование hex ↔ bytes
+│       │   ├── hex.h
+│       │   └── hex.cpp
+│       └── file_io/            Бинарный файловый ввод-вывод
+│           ├── file_io.h
+│           └── file_io.cpp
+│
 ├── tests/                      Модульные тесты (GoogleTest)
-├── scripts/                    Скрипты приёмочных тестов
-├── docs/                       Документация по тестированию
+│   ├── CMakeLists.txt
+│   ├── test_aes128.cpp
+│   ├── test_padding.cpp
+│   ├── test_hex.cpp
+│   ├── test_ecb.cpp
+│   ├── test_cbc.cpp
+│   ├── test_cfb.cpp
+│   ├── test_ofb.cpp
+│   ├── test_ctr.cpp
+│   ├── test_csprng.cpp
+│   ├── test_sha256.cpp
+│   ├── test_sha3_256.cpp
+│   ├── test_hmac.cpp
+│   ├── test_pbkdf2.cpp
+│   ├── test_gcm.cpp
+│   └── test_encrypt_then_mac.cpp
+│
+├── scripts/                    Приёмочные тесты
+│   ├── test_sprint1.sh
+│   ├── test_sprint2.sh
+│   ├── test_sprint3.sh
+│   ├── test_sprint4.sh
+│   ├── test_sprint5.sh
+│   ├── test_sprint6.sh
+│   └── gen_nist_data.sh        Генерация данных для NIST STS
+│
+├── docs/
+│   └── TESTING.md              Результаты NIST STS
+│
 └── README.md
 ```
 
 ## Возможности
 
-- AES-128 в режимах ECB, CBC, CFB, OFB и CTR
+- AES-128 в режимах ECB, CBC, CFB, OFB, CTR, GCM
+- Encrypt-then-MAC (CTR + HMAC-SHA256) как `--mode etm`
 - Дополнение PKCS#7 для блочных режимов (ECB, CBC)
 - Потоковое шифрование, расшифрование и хеширование
-- Генерация случайного IV через CSPRNG с записью в выходной файл
+- Генерация случайного IV/nonce через CSPRNG с записью в файл
 - Необязательная генерация ключа с предупреждением о слабом ключе
 - SHA-256, реализованный с нуля (FIPS 180-4)
 - SHA3-256 через OpenSSL EVP
+- HMAC-SHA256 с проверкой (`dgst --hmac --verify`)
+- PBKDF2-HMAC-SHA256 и `derive_key` для иерархии ключей
 - Подкоманда `dgst`, совместимая с `sha256sum` / `openssl dgst`
 - Модульные тесты с векторами NIST и тестами совместимости с OpenSSL
 - Проверка CSPRNG с помощью NIST STS
-
