@@ -2,6 +2,7 @@
 #include "hmac.h"
 
 #include <cstring>
+#include <limits>
 
 namespace cryptocore::kdf {
 
@@ -25,12 +26,15 @@ std::vector<std::uint8_t> pbkdf2_hmac_sha256(
     if (iterations == 0) throw KdfError("pbkdf2: iterations must be > 0");
     if (dklen == 0)      throw KdfError("pbkdf2: dklen must be > 0");
 
-    const std::size_t blocks = (dklen + HASH_LEN - 1) / HASH_LEN;
+    const std::size_t blocks = dklen / HASH_LEN + (dklen % HASH_LEN != 0 ? 1 : 0);
+    if (blocks > std::numeric_limits<std::uint32_t>::max()) {
+        throw KdfError("pbkdf2: dklen exceeds the RFC 2898 maximum");
+    }
 
     std::vector<std::uint8_t> dk;
-    dk.reserve(blocks * HASH_LEN);
+    dk.reserve(dklen);
 
-    for (std::size_t i = 1; i <= blocks; ++i) {
+    for (std::uint64_t i = 1; i <= blocks; ++i) {
         // U1 = HMAC(P, S || INT_32_BE(i))
         std::vector<std::uint8_t> input = salt;
         input.resize(salt.size() + 4);
@@ -40,7 +44,7 @@ std::vector<std::uint8_t> pbkdf2_hmac_sha256(
         std::vector<std::uint8_t> t(u.begin(), u.end());
 
         // U2..Uc
-        for (std::uint32_t j = 2; j <= iterations; ++j) {
+        for (std::uint32_t j = 1; j < iterations; ++j) {
             u = mac::hmac::compute(password, u.data(), u.size());
             for (std::size_t k = 0; k < HASH_LEN; ++k) {
                 t[k] = static_cast<std::uint8_t>(t[k] ^ u[k]);

@@ -60,6 +60,7 @@ add_executable(CryptoCore
     src/cli/parser.cpp
     src/cli/run.cpp
     src/cli/dgst.cpp
+    src/cli/derive.cpp
 )
 
 target_include_directories(CryptoCore PRIVATE

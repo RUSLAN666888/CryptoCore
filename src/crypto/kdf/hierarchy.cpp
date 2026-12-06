@@ -2,6 +2,7 @@
 #include "hmac.h"
 
 #include <stdexcept>
+#include <limits>
 
 namespace cryptocore::kdf::hierarchy {
 
@@ -25,8 +26,13 @@ std::vector<std::uint8_t> derive_key(
         throw std::invalid_argument("derive_key: length must be > 0");
     }
 
+    const std::size_t blocks = length / HASH_LEN + (length % HASH_LEN != 0 ? 1 : 0);
+    if (blocks > std::numeric_limits<std::uint32_t>::max()) {
+        throw std::invalid_argument("derive_key: requested length is too large");
+    }
+
     std::vector<std::uint8_t> result;
-    result.reserve(length + HASH_LEN);
+    result.reserve(length);
 
     std::uint32_t counter = 1;
 

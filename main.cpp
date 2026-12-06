@@ -1,4 +1,5 @@
 #include "dgst.h"
+#include "derive.h"
 #include "parser.h"
 #include "run.h"
 
@@ -16,6 +17,9 @@ int main(int argc, char* argv[]) {
             const std::string sub = argv[1];
             if (sub == "dgst") {
                 return cryptocore::cli::run_dgst(argc, argv);
+            }
+            if (sub == "derive") {
+                return cryptocore::cli::run_derive(argc, argv);
             }
             std::cerr << "cryptocore: unknown subcommand: " << sub << "\n";
             return 1;
