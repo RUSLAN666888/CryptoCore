@@ -13,6 +13,7 @@ build/
 !*.cpp
 !*.h
 !*.sh
+!*.py
 
 !CMakeLists.txt
 !main.cpp

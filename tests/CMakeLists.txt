@@ -37,3 +37,20 @@ target_link_libraries(cryptocore_tests PRIVATE
 
 include(GoogleTest)
 gtest_discover_tests(cryptocore_tests)
+
+
+
+# ---- Python integration / acceptance tests ----
+
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+
+foreach(sprint RANGE 1 7)
+    add_test(
+        NAME acceptance_sprint${sprint}
+        COMMAND
+            "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/integration/test_sprint${sprint}.py"
+            --binary "$<TARGET_FILE:CryptoCore>"
+    )
+endforeach()
+
