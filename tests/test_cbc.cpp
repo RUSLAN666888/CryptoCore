@@ -42,9 +42,9 @@ class CBCTest : public ::testing::Test {
 protected:
     void SetUp() override {
         fs::create_directories(kDir);
-        std::remove(kPlain.c_str());
-        std::remove(kCipher.c_str());
-        std::remove(kDecrypted.c_str());
+        std::filesystem::remove(kPlain);
+        std::filesystem::remove(kCipher);
+        std::filesystem::remove(kDecrypted);
     }
     void TearDown() override {
         std::error_code ec;
